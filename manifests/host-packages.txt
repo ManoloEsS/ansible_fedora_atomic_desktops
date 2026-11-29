@@ -2,6 +2,9 @@
 # Packages already in the base image are checked but not layered again.
 niri
 noctalia
+umbriel-nightly
+luciole-nightly
+xdg-desktop-portal-umbriel-nightly
 ghostty
 wtype
 brave-origin

@@ -1,0 +1,13 @@
+# Start with the installed package's defaults, including its full keybind set.
+# The local output file is optional and stays machine-specific.
+[include]
+files = ["/usr/share/umbriel/config.toml"]
+
+[include.optional]
+files = ["~/.config/umbriel/local.toml"]
+
+[general]
+autostart = ["noctalia"]
+
+[keybinds]
+"Mod+Return" = { action = "spawn ghostty", repeat = false }

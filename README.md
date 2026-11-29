@@ -13,6 +13,8 @@ machine identities.
 The desktop profile defines the desired setup for a new system:
 
 - Niri with the current Acer landscape and Samsung portrait layout.
+- An optional Umbriel session with upstream bindings (Ghostty on Super+Enter)
+  and Luciole for evaluation; Niri and Nautilus remain available.
 - Noctalia bar, launcher, notifications, lock screen, power controls, and
   desktop-specific output widgets.
 - Ghostty, Brave Origin, FreeRDP, Spotifast, and the existing shell workflow.
@@ -85,6 +87,8 @@ Only repositories needed by the declared host layers are configured:
   `manifests/vendor-repositories.conf`).
 - Ghostty COPR `scottames/ghostty`.
 - Tailscale's official Fedora repository.
+- Terra, restricted to Umbriel, its portal, and Luciole nightly packages. The
+  Fedora 44 signing key is pinned; another Fedora release needs a reviewed key.
 
 COPR and vendor signing keys are fingerprint-checked before repository files
 are installed. Recheck upstream fingerprints before changing the manifests.
@@ -128,6 +132,16 @@ the command exits with status `10`; reboot manually and run the same command
 again. The second pass installs the latest configured
 Mise CLI tools, updates clean Mise bootstrap repos, applies dotfiles, installs Flatpaks,
 creates Toolbx, and verifies the result.
+
+For the Umbriel test session, `~/.config/umbriel/config.toml` includes the
+installed Umbriel example configuration and overrides Super+Enter to start
+Ghostty. Noctalia starts automatically. The first dotfiles run copies
+`profiles/desktop/umbriel-local.toml.example` to a machine-local
+`~/.config/umbriel/local.toml` without replacing an existing file. Confirm the
+display names and modes using `umbriel outputs` in the Umbriel session.
+Select Umbriel at login; Niri remains available. Launch Luciole from the
+launcher or with `luciole`; Nautilus remains installed. Umbriel's portal may
+use Luciole for file chooser dialogs when available.
 
 This repository describes a fresh desktop setup. Install phases add missing
 declared packages and applications; they do not uninstall software or migrate

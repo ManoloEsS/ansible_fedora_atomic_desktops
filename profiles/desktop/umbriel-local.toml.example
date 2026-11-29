@@ -1,0 +1,11 @@
+# Machine-specific outputs; verify identities and modes with `umbriel outputs`.
+[output."Acer Technologies ED340CU J0 54520961D3W01"]
+mode = "3440x1440@119.998"
+scale = 1.25
+position = [0, 0]
+
+[output."Microstep MSI MP273U PB4HN36901120"]
+mode = "3840x2160@60.000"
+scale = 1.75
+position = [-1234, -375]
+transform = "90"

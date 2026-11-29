@@ -48,7 +48,7 @@ else
   info "No pending rpm-ostree deployment"
 fi
 
-for path in dotfiles profiles/$PROFILE/local.kdl.example profiles/$PROFILE/profile.env.example; do
+for path in dotfiles profiles/$PROFILE/local.kdl.example profiles/$PROFILE/umbriel-local.toml.example profiles/$PROFILE/profile.env.example; do
   [[ -e $REPO_ROOT/$path ]] || warn "repository input is currently absent: $path"
 done
 

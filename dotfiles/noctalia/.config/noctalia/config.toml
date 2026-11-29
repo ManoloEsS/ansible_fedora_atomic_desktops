@@ -73,11 +73,11 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@DP-1", "
     [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
     box_height = 70.0
     box_width = 240.0
-    cx = 1720.0
-    cy = 720.0
-    output = "__previous_lockscreen_DP-1"
-    placement_height = 1440.0
-    placement_width = 3440.0
+    cx = 1376.0
+    cy = 576.0
+    output = "54520961D3W01"
+    placement_height = 1152.0
+    placement_width = 2752.0
     rotation = 0.0
     type = "login_box"
 
@@ -93,6 +93,7 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@DP-1", "
         show_keyboard_layout = false
         show_login_button = false
         show_media = false
+        show_password_reveal = false
         show_session_buttons = false
         show_unlock_hint = false
         show_weather = false
@@ -158,7 +159,7 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@DP-1", "
     cx = 609.0
     cy = 352.0
     enabled = false
-    output = "__previous_lockscreen_HDMI-A-1"
+    output = "PB4HN36901120"
     placement_height = 1920.0
     placement_width = 1080.0
     rotation = 0.0
@@ -184,7 +185,7 @@ widget_order = [ "lockscreen-login-box@HDMI-A-1", "lockscreen-login-box@DP-1", "
 enabled = true
 
 [osd]
-monitors = [ "DP-1" ]
+monitors = [ "54520961D3W01" ]
 
 [shell]
 clipboard_auto_paste = "auto"

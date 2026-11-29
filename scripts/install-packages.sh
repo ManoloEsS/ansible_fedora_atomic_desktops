@@ -169,6 +169,27 @@ done < <(read_manifest "$VENDOR_REPOSITORY_MANIFEST")
 
 arch=$(rpm --eval '%{_arch}')
 fedora_ver=$(fedora_version)
+if needs_package umbriel-nightly || needs_package luciole-nightly || needs_package xdg-desktop-portal-umbriel-nightly; then
+  # Terra signs each Fedora release with a different key. Verify a new release
+  # fingerprint before extending this case.
+  case "$fedora_ver" in
+    44) terra_fingerprint=AE09157A4DE88B497EA1D5D300CDAB43DE226D6F ;;
+    *) die "Terra signing key for Fedora $fedora_ver is not pinned; review it before continuing" ;;
+  esac
+  terra_url="https://repos.fyralabs.com/terra${fedora_ver}"
+  curl "${CURL_FLAGS[@]}" --output /dev/null "$terra_url/repodata/repomd.xml" ||
+    die "Terra Fedora $fedora_ver metadata is unavailable"
+  download_and_verify_key "$terra_url/key.asc" "$terra_fingerprint" "Terra Fedora $fedora_ver"
+  if is_dry_run; then
+    info "Would configure restricted Terra repository in /etc/yum.repos.d/atomic-desktop-terra.repo"
+  else
+    temporary=$(mktemp)
+    printf '[atomic-desktop-terra]\nname=Terra Fedora %s (desktop packages)\nbaseurl=%s\nenabled=1\ngpgcheck=1\ngpgkey=%s/key.asc\nincludepkgs=umbriel-nightly luciole-nightly xdg-desktop-portal-umbriel-nightly\nskip_if_unavailable=0\n' \
+      "$fedora_ver" "$terra_url" "$terra_url" > "$temporary"
+    install_repo_file "$temporary" /etc/yum.repos.d/atomic-desktop-terra.repo "Terra Fedora $fedora_ver"
+    rm -f -- "$temporary"
+  fi
+fi
 while IFS='|' read -r package owner project fingerprint; do
   [[ -n ${package:-} ]] || continue
   [[ -n ${fingerprint:-} ]] || die "missing GPG fingerprint for $package in $REPOSITORY_MANIFEST"

@@ -112,6 +112,19 @@ if [[ ! -e $niri_local && ! -L $niri_local ]]; then
   fi
 fi
 
+umbriel_local="$HOME/.config/umbriel/local.toml"
+umbriel_example="$REPO_ROOT/profiles/$PROFILE/umbriel-local.toml.example"
+if [[ ! -e $umbriel_local && ! -L $umbriel_local ]]; then
+  if is_dry_run; then
+    info "Would install Umbriel machine-output stub to $umbriel_local"
+  else
+    [[ -r $umbriel_example ]] || die "Umbriel output example is missing: $umbriel_example"
+    mkdir -p -- "$HOME/.config/umbriel"
+    cp -- "$umbriel_example" "$umbriel_local"
+    info "Installed Umbriel machine-output stub; verify $umbriel_local with umbriel outputs"
+  fi
+fi
+
 profile_source="$REPO_ROOT/profiles/$PROFILE/profile.env"
 profile_target="$HOME/.config/fedora-desktop/profile.env"
 if [[ -r $profile_source ]]; then
