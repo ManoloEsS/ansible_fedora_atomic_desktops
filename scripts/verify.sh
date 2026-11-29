@@ -45,29 +45,12 @@ check_link() {
   fi
 }
 
-# Machine-specific layout: WARN (not FAIL) on drift so firmware/refresh-rate
-# changes and headless runs don't fail an otherwise healthy install.
+# Niri's local layout is independent of Umbriel's machine-local configuration.
 check_output_layout() {
-  local outputs
-  if ! outputs=$(niri msg outputs 2>/dev/null); then
+  if ! niri msg outputs >/dev/null 2>&1; then
     verify_warn "Niri output state unavailable outside the graphical session"
-    return
-  fi
-
-  if [[ $outputs == *'(DP-1)'* &&
-        $outputs == *'3440x1440'* &&
-        $outputs == *'Logical position: 0, 0'* ]]; then
-    pass "Acer desktop output layout"
   else
-    verify_warn "Acer desktop output layout differs (check niri msg outputs)"
-  fi
-
-  if [[ $outputs == *'(HDMI-A-1)'* &&
-        $outputs == *'1920x1080'* &&
-        $outputs == *'Logical position: -1080, 0'* ]]; then
-    pass "Samsung desktop output layout"
-  else
-    verify_warn "Samsung desktop output layout differs (check niri msg outputs)"
+    pass "Niri output state available (inspect niri msg outputs for the local layout)"
   fi
 }
 
@@ -106,6 +89,28 @@ while (($#)); do
   esac
   shift
 done
+
+for file in config.toml input.toml keybinds.toml submaps.toml layout.toml rules.toml; do
+  check_link "$HOME/.config/umbriel/$file" "$REPO_ROOT/dotfiles/umbriel/.config/umbriel/$file"
+done
+check_link "$HOME/.local/bin/umbriel-universal-clipboard" "$REPO_ROOT/dotfiles/local-bin/.local/bin/umbriel-universal-clipboard"
+check_link "$HOME/.config/xdg-desktop-portal/umbriel-portals.conf" "$REPO_ROOT/dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf"
+[[ -r $HOME/.config/umbriel/local.toml ]] && pass "Umbriel local output config present" || verify_warn "Umbriel local output config missing"
+
+if [[ -x /usr/bin/noctalia-greeter-session ]]; then
+  pass "Noctalia Greeter session wrapper available"
+else
+  fail "Noctalia Greeter session wrapper missing"
+fi
+if [[ -r /var/lib/noctalia-greeter/greeter.toml ]]; then
+  if cmp -s "$REPO_ROOT/profiles/$PROFILE/noctalia-greeter.toml" /var/lib/noctalia-greeter/greeter.toml; then
+    pass "Noctalia Greeter profile matches"
+  else
+    verify_warn "Noctalia Greeter profile differs from tracked profile"
+  fi
+else
+  verify_warn "Noctalia Greeter profile unavailable for inspection"
+fi
 
 reject_root
 require_silverblue
@@ -378,6 +383,16 @@ else
   verify_warn "Niri configuration validation failed (or no graphical session)"
 fi
 check_output_layout
+
+if command -v umbriel >/dev/null 2>&1; then
+  if umbriel config validate >/dev/null 2>&1; then
+    pass "Umbriel configuration validates"
+  else
+    verify_warn "Umbriel configuration validation failed"
+  fi
+else
+  verify_warn "Umbriel unavailable; configuration was not validated"
+fi
 
 if ! command -v noctalia >/dev/null 2>&1; then
   verify_warn "noctalia unavailable; configuration was not validated"

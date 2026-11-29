@@ -93,6 +93,8 @@ esac
 
 run_phase system-configuration "$ROOT_DIR/scripts/configure-system.sh" "${common_args[@]}"
 
+run_phase greeter-preparation "$ROOT_DIR/scripts/configure-greeter.sh" "${common_args[@]}"
+
 run_phase fonts "$ROOT_DIR/scripts/install-font.sh" "${common_args[@]}"
 run_phase mise "$ROOT_DIR/scripts/bootstrap-mise.sh" "${common_args[@]}"
 

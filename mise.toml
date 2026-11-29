@@ -50,6 +50,7 @@ fastfetch = "latest"
 "~/.config/herdr" = { source = "dotfiles/herdr/.config/herdr", mode = "symlink-each" }
 "~/.config/niri" = { source = "dotfiles/niri/.config/niri", mode = "symlink-each" }
 "~/.config/umbriel" = { source = "dotfiles/umbriel/.config/umbriel", mode = "symlink-each" }
+"~/.config/xdg-desktop-portal/umbriel-portals.conf" = { source = "dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf", mode = "symlink" }
 "~/.config/noctalia" = { source = "dotfiles/noctalia/.config/noctalia", mode = "symlink-each" }
 "~/.config/tmux" = { source = "dotfiles/tmux/.config/tmux", mode = "symlink-each" }
 "~/.config/yazi" = { source = "dotfiles/yazi/.config/yazi", mode = "symlink-each" }

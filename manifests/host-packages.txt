@@ -2,6 +2,8 @@
 # Packages already in the base image are checked but not layered again.
 niri
 noctalia
+greetd
+noctalia-greeter
 umbriel-nightly
 luciole-nightly
 xdg-desktop-portal-umbriel-nightly

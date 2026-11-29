@@ -1,5 +1,33 @@
 # Atomic Desktop
 
+## Noctalia Greeter and recovery
+
+The installer prepares greetd and the Acer-only Noctalia Greeter configuration;
+it does not change the enabled display manager or reboot. GDM remains installed.
+After the required package-layering reboot and installer rerun, inspect the
+preparation phase output before switching. From a TTY or terminal, switch the
+next boot manually:
+
+```bash
+sudo systemctl disable gdm.service
+sudo systemctl enable greetd.service
+sudo reboot
+```
+
+If enabling greetd fails, re-enable GDM before rebooting. To recover from a
+TTY, run:
+
+```bash
+sudo systemctl disable greetd.service
+sudo systemctl enable gdm.service
+sudo reboot
+```
+
+In Noctalia, use the authenticated greeter appearance sync after logging in to
+copy the palette and wallpaper. Its generated sync state and Umbriel/Luciole
+theme files are not tracked. The greeter uses its system-font fallback; the
+JetBrainsMono Nerd Font installer is user-local.
+
 Automated Fedora Silverblue (44 or newer) setup for the desktop currently
 described by
 `deomarchyfy_fedora`. Host layers and application manifests are declarative;
@@ -12,9 +40,9 @@ machine identities.
 
 The desktop profile defines the desired setup for a new system:
 
-- Niri with the current Acer landscape and Samsung portrait layout.
-- An optional Umbriel session with upstream bindings (Ghostty on Super+Enter)
-  and Luciole for evaluation; Niri and Nautilus remain available.
+- Niri remains available with its separately configured output layout.
+- Umbriel with the Acer landscape and MSI portrait layout, customized bindings,
+  Noctalia and Luciole; Niri and Nautilus remain available.
 - Noctalia bar, launcher, notifications, lock screen, power controls, and
   desktop-specific output widgets.
 - Ghostty, Brave Origin, FreeRDP, Spotifast, and the existing shell workflow.
@@ -87,8 +115,8 @@ Only repositories needed by the declared host layers are configured:
   `manifests/vendor-repositories.conf`).
 - Ghostty COPR `scottames/ghostty`.
 - Tailscale's official Fedora repository.
-- Terra, restricted to Umbriel, its portal, and Luciole nightly packages. The
-  Fedora 44 signing key is pinned; another Fedora release needs a reviewed key.
+- Terra, restricted to Umbriel, its portal, Luciole and Noctalia Greeter.
+  Fedora 44 and 45 signing keys are pinned; another release needs a reviewed key.
 
 COPR and vendor signing keys are fingerprint-checked before repository files
 are installed. Recheck upstream fingerprints before changing the manifests.
@@ -133,9 +161,8 @@ again. The second pass installs the latest configured
 Mise CLI tools, updates clean Mise bootstrap repos, applies dotfiles, installs Flatpaks,
 creates Toolbx, and verifies the result.
 
-For the Umbriel test session, `~/.config/umbriel/config.toml` includes the
-installed Umbriel example configuration and overrides Super+Enter to start
-Ghostty. Noctalia starts automatically. The first dotfiles run copies
+The tracked Umbriel configuration uses modular includes and starts Noctalia.
+The first dotfiles run copies
 `profiles/desktop/umbriel-local.toml.example` to a machine-local
 `~/.config/umbriel/local.toml` without replacing an existing file. Confirm the
 display names and modes using `umbriel outputs` in the Umbriel session.
@@ -178,6 +205,24 @@ manifest. Because Spotifast is distributed as a bundle and Flathub support is
 planned, it is not updated by the regular `flatpak update` command. The laptop
 has no profile in this repository and is intentionally unaffected by these
 desktop requirements.
+
+Spotifast 0.17.3 requires signing in again after upgrading. Its Flatpak needs
+a working Secret portal to retain that login across restarts. From the
+graphical session, inspect availability with:
+
+```sh
+busctl --user introspect org.freedesktop.portal.Desktop /org/freedesktop/portal/desktop org.freedesktop.portal.Secret
+```
+
+An exposed interface alone does not prove the backend works; test by signing
+in and restarting Spotifast. Secret portal availability has not been verified
+for this Umbriel setup.
+
+For routine updates, `fedora-update` stages an rpm-ostree upgrade and updates
+system Flatpaks; reboot to apply the OS deployment. Run `mise upgrade` separately
+for rolling Mise tools. These commands do not update the pinned Spotifast bundle:
+review its release and update the manifest as described above. Installing
+missing packages during a setup run is not the same as upgrading existing ones.
 
 ## Dotfiles and Profile
 

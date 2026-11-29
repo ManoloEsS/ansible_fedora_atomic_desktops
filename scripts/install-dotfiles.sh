@@ -40,6 +40,16 @@ done
 reject_root
 [[ -f $REPO_ROOT/mise.toml ]] || die "mise.toml is missing: $REPO_ROOT/mise.toml"
 
+# Portal preferences can contain local backend selections. Never replace an
+# existing file or foreign link, even when --replace-dotfiles is requested.
+portal_target="$HOME/.config/xdg-desktop-portal/umbriel-portals.conf"
+portal_source="$REPO_ROOT/dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf"
+if [[ -e $portal_target || -L $portal_target ]]; then
+  if [[ ! -L $portal_target || $(readlink -f -- "$portal_target" 2>/dev/null || true) != "$portal_source" ]]; then
+    die "existing Umbriel portal configuration requires review: $portal_target"
+  fi
+fi
+
 # Ghostty TERM (xterm-ghostty) entry for contexts without system terminfo
 # (notably Toolbx). Source vendored from ghostty-1.3.1; compiled user-local
 # so it follows $HOME into every container. Always ensured: a system entry
