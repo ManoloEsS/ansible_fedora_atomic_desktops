@@ -1,0 +1,3 @@
+# Show the greeter on the Acer even when dock connector names change.
+[output]
+name = "Acer Technologies ED340CU J0 54520961D3W01"

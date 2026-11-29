@@ -1,0 +1,23 @@
+[layout]
+mode = "scrolling" # "scrolling", "dwindle", "master", or "stacking".
+# gap = 6
+extent_presets = [0.333, 0.49, 0.667, 0.99]
+
+# What a tiled or stacking window's own maximize button does: "column" uses
+# normal layout maximize; "edges" fills the usable area without struts, gaps,
+# or borders. The window-toggle-maximize action is unaffected.
+# client_maximize = "column"
+
+[layout.stacking]
+# drop_zones = false # Disable edge and corner drop zones when dragging in the stacking layout.
+
+# [layout.master]
+# position = "left"
+# default_width_fraction = 0.55
+# new_on_top = true
+# new_becomes_master = false
+
+[layout.scrolling]
+default_extent_fraction = 0.5
+# Center the window picked in the overview, as column-center would.
+# center_on_overview_select = true

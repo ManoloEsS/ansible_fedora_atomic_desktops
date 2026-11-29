@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+action=${1:?usage: umbriel-universal-clipboard copy|paste|cut}
+case "$action" in
+    copy|paste|cut) ;;
+    *) printf 'Unknown clipboard action: %s\n' "$action" >&2; exit 2 ;;
+esac
+
+if ! window_json=$(umbriel focused-window --json); then
+    printf 'umbriel-universal-clipboard: unable to query the focused window\n' >&2
+    exit 1
+fi
+
+if ! app_id=$(printf '%s' "$window_json" | python3 -c '
+import json
+import sys
+
+try:
+    window = json.load(sys.stdin)
+    app_id = window.get("app_id") if isinstance(window, dict) else None
+    if not isinstance(app_id, str) or not app_id.strip():
+        raise ValueError("missing app_id")
+    print(app_id)
+except (ValueError, TypeError) as error:
+    print(f"umbriel-universal-clipboard: invalid focused window: {error}", file=sys.stderr)
+    sys.exit(1)
+'); then
+    exit 1
+fi
+
+case "$app_id" in
+    firefox|org.mozilla.firefox|chromium|google-chrome|com.google.Chrome|Brave-browser|brave-origin)
+        case "$action" in
+            copy) wtype -M ctrl -k c -m ctrl ;;
+            paste) wtype -M ctrl -k v -m ctrl ;;
+            cut) wtype -M ctrl -k x -m ctrl ;;
+        esac
+        ;;
+    *)
+        case "$action" in
+            copy) wtype -M ctrl -P Insert -p Insert -m ctrl ;;
+            paste) wtype -M shift -P Insert -p Insert -m shift ;;
+            cut) wtype -M ctrl -P x -p x -m ctrl ;;
+        esac
+        ;;
+esac

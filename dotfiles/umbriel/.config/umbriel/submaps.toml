@@ -1,0 +1,31 @@
+[keybinds]
+"Mod+D" = { action = "submap layout", repeat = false }
+"submap[layout],S" = { action = "workspace-set-layout scrolling", submap = "reset" }
+"submap[layout],D" = { action = "workspace-set-layout dwindle", submap = "reset" }
+"submap[layout],M" = { action = "workspace-set-layout master", submap = "reset" }
+"submap[layout],F" = { action = "workspace-set-layout stacking", submap = "reset" }
+"submap[layout],Equal" = { action = "layout-master-count-increase", submap = "reset" }
+"submap[layout],Minus" = { action = "layout-master-count-decrease", submap = "reset" }
+"submap[layout],T" = { action = "layout-toggle-split", submap = "reset" }
+"submap[layout],Escape" = "submap reset"
+
+"Mod+A" = { action = "submap shell", repeat = false }
+"submap[shell],A" = { action = "spawn noctalia msg panel-toggle control-center audio", submap = "reset" }
+"submap[shell],B" = { action = "spawn noctalia msg panel-toggle control-center bluetooth", submap = "reset" }
+"submap[shell],D" = { action = "spawn noctalia msg panel-toggle control-center monitor", submap = "reset" }
+"submap[shell],W" = { action = "spawn noctalia msg panel-toggle control-center network", submap = "reset" }
+"submap[shell],M" = { action = "spawn noctalia msg panel-toggle control-center media", submap = "reset" }
+"submap[shell],P" = { action = "spawn noctalia msg panel-toggle control-center power", submap = "reset" }
+"submap[shell],V" = { action = "spawn noctalia msg panel-toggle clipboard", submap = "reset" }
+"submap[shell],E" = { action = "spawn noctalia msg panel-toggle launcher /emo", submap = "reset" }
+"submap[shell],Q" = { action = "spawn noctalia msg panel-toggle launcher /calc", submap = "reset" }
+"submap[shell],T" = { action = "spawn noctalia msg panel-toggle control-center system", submap = "reset" }
+"submap[shell],U" = { action = "spawn ghostty -e fedora-update", submap = "reset" }
+"submap[shell],N" = { action = "submap notifications", repeat = false }
+"submap[shell],Escape" = "submap reset"
+
+"submap[notifications],N" = { action = "spawn noctalia msg panel-toggle control-center notifications", submap = "reset" }
+"submap[notifications],D" = { action = "spawn noctalia msg notification-dnd-toggle", submap = "reset" }
+"submap[notifications],L" = { action = "spawn noctalia msg notification-invoke-latest", submap = "reset" }
+"submap[notifications],C" = { action = "spawn noctalia msg notification-clear-active", submap = "reset" }
+"submap[notifications],Escape" = "submap reset"
