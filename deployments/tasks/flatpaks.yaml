@@ -38,6 +38,7 @@
             dest: "{{ bundle.path }}"
             checksum: "sha256:{{ spotifast.sha256 }}"
             mode: '0644'
+            force: true
         - name: Install verified bundle
           ansible.builtin.command:
             argv: [flatpak, install, --system, --or-update, -y, "{{ bundle.path }}"]

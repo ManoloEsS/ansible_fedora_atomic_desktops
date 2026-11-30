@@ -11,6 +11,7 @@
         url: "{{ repository.key_url }}"
         dest: "{{ repository_key.path }}"
         mode: '0600'
+        force: true
     - name: Read signing key fingerprint
       ansible.builtin.command:
         argv: [gpg, --show-keys, --with-colons, "{{ repository_key.path }}"]
