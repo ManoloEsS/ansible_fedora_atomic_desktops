@@ -89,7 +89,7 @@
   register: shell_files
 - name: Create backup directory for existing shell files
   ansible.builtin.file:
-    path: "{{ home }}/.local/state/fedora-desktop/backups/{{ ansible_date_time.iso8601_basic_short }}"
+    path: "{{ home }}/.local/state/fedora-desktop/backups/{{ ansible_facts.date_time.iso8601_basic_short }}"
     state: directory
     mode: '0700'
   when: shell_files.results | selectattr('stat.isreg', 'defined') | selectattr('stat.isreg') | list | length > 0
@@ -99,7 +99,7 @@
       - mv
       - -n
       - "{{ item.stat.path }}"
-      - "{{ home }}/.local/state/fedora-desktop/backups/{{ ansible_date_time.iso8601_basic_short }}/{{ item.item }}"
+      - "{{ home }}/.local/state/fedora-desktop/backups/{{ ansible_facts.date_time.iso8601_basic_short }}/{{ item.item }}"
   loop: "{{ shell_files.results }}"
   when: item.stat.isreg | default(false) and not ansible_check_mode
 - name: Apply and update clean Mise repositories

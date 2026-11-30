@@ -17,13 +17,21 @@
   when: not (ansible_check_mode and flathub.changed)
 - name: Check installed Spotifast version
   ansible.builtin.command:
-    argv: [flatpak, info, --system, --show-version, "{{ spotifast.id }}"]
+    argv: [flatpak, list, --system, --app, --columns=application,version]
   register: spotifast_installed
   changed_when: false
-  failed_when: spotifast_installed.rc not in [0, 1]
   check_mode: false
+- name: Select installed Spotifast version
+  ansible.builtin.set_fact:
+    spotifast_version_installed: "{{ item.split()[1] | default('') }}"
+  loop: "{{ spotifast_installed.stdout_lines }}"
+  when:
+    - item.split() | length > 0
+    - item.split()[0] == spotifast.id
+  loop_control:
+    label: "{{ item }}"
 - name: Install pinned Spotifast bundle
-  when: spotifast_installed.stdout | trim != spotifast.version and not ansible_check_mode
+  when: spotifast_version_installed | default('') != spotifast.version and not ansible_check_mode
   block:
     - name: Create temporary bundle file
       ansible.builtin.tempfile:
