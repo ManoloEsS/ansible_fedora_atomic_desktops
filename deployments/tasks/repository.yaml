@@ -4,6 +4,7 @@
     state: file
     suffix: .gpg
   register: repository_key
+  changed_when: false
 - name: Verify and configure {{ repository.name }}
   block:
     - name: Download signing key
@@ -12,6 +13,7 @@
         dest: "{{ repository_key.path }}"
         mode: '0600'
         force: true
+      changed_when: false
     - name: Read signing key fingerprint
       ansible.builtin.command:
         argv: [gpg, --show-keys, --with-colons, "{{ repository_key.path }}"]
@@ -27,6 +29,7 @@
         url: "{{ repository.repo_url }}"
         dest: "{{ repository_key.path }}.repo"
         mode: '0600'
+      changed_when: false
       when: repository.repo_url is defined
     - name: Read downloaded vendor repository definition
       ansible.builtin.slurp:
@@ -83,3 +86,4 @@
         path: "{{ item }}"
         state: absent
       loop: ["{{ repository_key.path }}", "{{ repository_key.path }}.repo"]
+      changed_when: false

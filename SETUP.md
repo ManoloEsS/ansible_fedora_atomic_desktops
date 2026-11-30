@@ -27,7 +27,8 @@ the project directory, not in Toolbx.
 
    Existing shell files are backed up; other dotfile conflicts and an existing
    Umbriel portal configuration require manual review. `--check` is only a
-   partial preview. Some Mise tasks conservatively report changed on reruns.
+   partial preview. Mise repository updates may change a clean checkout when
+   its upstream branch advances.
 
 6. Authenticate Tailscale and GitHub if needed, verify the desktop and output
    layouts, and follow the README's optional manual greetd switch.

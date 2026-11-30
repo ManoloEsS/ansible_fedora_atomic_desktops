@@ -107,14 +107,16 @@
     argv: ["{{ mise }}", bootstrap, repos, "{{ item }}", --skip-dirty]
     chdir: "{{ project_root }}"
   loop: [apply, update]
+  register: mise_repos_result
   when: not ansible_check_mode
-  changed_when: true
+  changed_when: "'already current' not in (mise_repos_result.stdout ~ mise_repos_result.stderr) and 'all repo(s) already current' not in (mise_repos_result.stdout ~ mise_repos_result.stderr)"
 - name: Apply Mise dotfiles
   ansible.builtin.command:
     argv: ["{{ mise }}", bootstrap, dotfiles, apply]
     chdir: "{{ project_root }}"
   when: not ansible_check_mode
-  changed_when: true
+  register: mise_dotfiles_result
+  changed_when: "'all files are applied' not in (mise_dotfiles_result.stdout ~ mise_dotfiles_result.stderr)"
 - name: Create machine-local configuration directories
   ansible.builtin.file:
     path: "{{ home }}/.config/{{ item }}"
@@ -142,9 +144,41 @@
     state: started
     daemon_reload: true
   when: not ansible_check_mode
+- name: Inspect Yazi package manifest
+  ansible.builtin.stat:
+    path: "{{ project_root }}/dotfiles/yazi/.config/yazi/package.toml"
+    checksum_algorithm: sha256
+  register: yazi_manifest
+- name: Inspect installed Yazi flavor
+  ansible.builtin.stat:
+    path: "{{ home }}/.config/yazi/flavors/tokyo-night.yazi/flavor.toml"
+  register: yazi_flavor
+- name: Inspect Yazi installation marker
+  ansible.builtin.stat:
+    path: "{{ home }}/.local/state/fedora-desktop/yazi-packages.sha256"
+  register: yazi_marker
+- name: Read Yazi installation marker
+  ansible.builtin.slurp:
+    src: "{{ home }}/.local/state/fedora-desktop/yazi-packages.sha256"
+  register: yazi_marker_content
+  when: yazi_marker.stat.exists
 - name: Install Yazi packages
   ansible.builtin.command:
     argv: ["{{ mise }}", exec, --, ya, pkg, install]
     chdir: "{{ project_root }}"
-  changed_when: true
-  when: not ansible_check_mode
+  register: yazi_install
+  when:
+    - not ansible_check_mode
+    - not yazi_flavor.stat.exists or not yazi_marker.stat.exists or (yazi_marker_content.content | default('') | b64decode | trim) != yazi_manifest.stat.checksum
+- name: Create Yazi state directory
+  ansible.builtin.file:
+    path: "{{ home }}/.local/state/fedora-desktop"
+    state: directory
+    mode: '0700'
+  when: yazi_install is changed
+- name: Record installed Yazi package manifest
+  ansible.builtin.copy:
+    content: "{{ yazi_manifest.stat.checksum }}\n"
+    dest: "{{ home }}/.local/state/fedora-desktop/yazi-packages.sha256"
+    mode: '0600'
+  when: yazi_install is changed

@@ -82,9 +82,10 @@ gh auth login
 The pre- and post-deployment playbooks refuse to proceed when an rpm-ostree
 deployment is pending. Post-deployment also checks that the host RPM
 requirements are installed, so it cannot silently proceed before reboot.
-Rerun the appropriate playbook after fixing any error. Some command-driven
-Mise tasks conservatively report `changed` even when no persistent state
-changed. `--check` is a partial preview: operations depending on downloaded
+Rerun the appropriate playbook after fixing any error. Mise repository updates
+can make changes when upstream has advanced; Yazi packages are reinstalled
+when their manifest changes or the managed flavor is missing. `--check` is a
+partial preview: operations depending on downloaded
 artifacts, newly staged RPMs or user-session commands may be skipped.
 
 From the project directory, the equivalent check-mode shortcuts are
