@@ -3,7 +3,7 @@
 min_version = { hard = "2026.9.4" }
 
 [tools]
-uv = "latest"
+ansible = "latest"
 "aqua:herdrdev/herdr" = "latest"
 yazi = "latest"
 tmux = "latest"
@@ -39,19 +39,23 @@ fastfetch = "latest"
 
 [tasks.check-pre]
 description = "Preview host repository and package deployment"
-run = "uv run --no-project --python /usr/bin/python3 --with-requirements deployments/requirements.txt ansible-playbook --check --diff --ask-become-pass deployments/pre-deployment-playbook.yaml"
+dir = "{{config_root}}"
+run = "ansible-playbook --check --diff --ask-become-pass deployments/pre-deployment-playbook.yaml"
 
 [tasks.check-post]
 description = "Preview desktop configuration"
-run = "uv run --no-project --python /usr/bin/python3 --with-requirements deployments/requirements.txt ansible-playbook --check --diff --ask-become-pass deployments/post-deployment-playbook.yaml"
+dir = "{{config_root}}"
+run = "ansible-playbook --check --diff --ask-become-pass deployments/post-deployment-playbook.yaml"
 
 [tasks.deploy-pre]
 description = "Configure repositories and stage host packages"
-run = "uv run --no-project --python /usr/bin/python3 --with-requirements deployments/requirements.txt ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml"
+dir = "{{config_root}}"
+run = "ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml"
 
 [tasks.deploy-post]
 description = "Configure the desktop after reboot"
-run = "uv run --no-project --python /usr/bin/python3 --with-requirements deployments/requirements.txt ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml"
+dir = "{{config_root}}"
+run = "ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml"
 
 [bootstrap.repos]
 "~/.local/share/fedora-desktop/sources/nvim" = { url = "https://github.com/ManoloEsS/kickstart.nvim.git", ref = "master" }
