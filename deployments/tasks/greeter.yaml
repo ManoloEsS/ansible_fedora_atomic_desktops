@@ -92,3 +92,28 @@
     backup: true
   become: true
   when: not ansible_check_mode
+- name: Define SELinux context for greeter state
+  community.general.sefcontext:
+    target: '/var/lib/noctalia-greeter(/.*)?'
+    setype: xdm_var_lib_t
+    state: present
+  become: true
+  when: ansible_facts.selinux.status | default('disabled') == 'enabled'
+- name: Check greeter state SELinux labels
+  ansible.builtin.command:
+    argv: [restorecon, -nRv, /var/lib/noctalia-greeter]
+  register: greeter_relabel_preview
+  changed_when: false
+  check_mode: false
+  become: true
+  when:
+    - ansible_facts.selinux.status | default('disabled') == 'enabled'
+    - not ansible_check_mode or greeter_state.stat.exists
+- name: Apply greeter state SELinux labels
+  ansible.builtin.command:
+    argv: [restorecon, -Rv, /var/lib/noctalia-greeter]
+  become: true
+  when:
+    - ansible_facts.selinux.status | default('disabled') == 'enabled'
+    - not ansible_check_mode
+    - greeter_relabel_preview.stdout | default('') | length > 0

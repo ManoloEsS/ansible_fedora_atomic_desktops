@@ -128,6 +128,10 @@ Umbriel at login; check outputs with `umbriel outputs`. Niri's local output
 configuration can be checked with `niri msg outputs`. Machine-local settings
 are not overwritten on subsequent runs.
 
+On SELinux-enabled systems the playbook labels the greeter state directory
+`xdm_var_lib_t`, allowing the greeter to save the last selected session in
+`sync.toml`. The project does not set a fixed default session.
+
 `rpm-ostree rollback` followed by a reboot can restore a previous OS deployment,
 but does **not** undo changes under `/etc`, Flatpaks, Toolbx or home-directory
 links. Review backups and restore those separately.
