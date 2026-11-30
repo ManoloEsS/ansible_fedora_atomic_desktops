@@ -30,6 +30,13 @@ except (ValueError, TypeError) as error:
 fi
 
 case "$app_id" in
+    Alacritty|alacritty|org.alacritty.Alacritty)
+        case "$action" in
+            copy) wtype -M ctrl -M shift -k c -m shift -m ctrl ;;
+            paste) wtype -M ctrl -M shift -k v -m shift -m ctrl ;;
+            cut) wtype -M ctrl -P x -p x -m ctrl ;;
+        esac
+        ;;
     firefox|org.mozilla.firefox|chromium|google-chrome|com.google.Chrome|Brave-browser|brave-origin)
         case "$action" in
             copy) wtype -M ctrl -k c -m ctrl ;;
