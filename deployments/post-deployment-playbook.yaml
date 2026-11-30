@@ -77,3 +77,12 @@
     - name: Configure development Toolbx
       ansible.builtin.import_tasks: tasks/toolbox.yaml
       tags: [toolbox]
+    - name: Report remaining manual steps
+      ansible.builtin.debug:
+        msg:
+          - "Authenticate Tailscale if needed: sudo tailscale up --ssh; ensure your tailnet policy permits the desired access."
+          - "Optional: authenticate GitHub CLI with gh auth login."
+          - "Select Umbriel at login and verify the display layout, desktop controls, clipboard and application logins."
+          - "Greetd is prepared but not enabled. The optional switch and GDM recovery instructions are in README.md."
+      when: not ansible_check_mode
+      tags: [manual]
