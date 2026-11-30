@@ -55,7 +55,7 @@ files in it.
 ```bash
 bash scripts/bootstrap-mise.sh
 mise run setup-ansible
-.venv/bin/ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml
+mise run deploy-pre
 ```
 
 The pre-deployment playbook verifies repositories and stages missing host RPMs
@@ -64,7 +64,7 @@ and a nonzero Ansible result. **Reboot manually**, then continue. If no
 deployment was staged, continue without rebooting.
 
 ```bash
-.venv/bin/ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml
+mise run deploy-post
 ```
 
 Existing regular shell files are backed up under

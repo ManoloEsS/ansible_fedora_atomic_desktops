@@ -45,6 +45,14 @@ run = ".venv/bin/ansible-playbook --check --diff --ask-become-pass deployments/p
 description = "Preview desktop configuration"
 run = ".venv/bin/ansible-playbook --check --diff --ask-become-pass deployments/post-deployment-playbook.yaml"
 
+[tasks.deploy-pre]
+description = "Configure repositories and stage host packages"
+run = ".venv/bin/ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml"
+
+[tasks.deploy-post]
+description = "Configure the desktop after reboot"
+run = ".venv/bin/ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml"
+
 [tasks.setup-ansible]
 description = "Install Ansible in the project-local virtual environment on the host"
 run = [

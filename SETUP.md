@@ -15,7 +15,7 @@ the project directory, not in Toolbx.
 3. Prepare repositories and stage required RPMs:
 
    ```bash
-   .venv/bin/ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml
+   mise run deploy-pre
    ```
 
 4. If a deployment was staged, reboot manually. A reboot-required result is
@@ -23,7 +23,7 @@ the project directory, not in Toolbx.
 5. Configure the desktop:
 
    ```bash
-   .venv/bin/ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml
+   mise run deploy-post
    ```
 
    Existing shell files are backed up; other dotfile conflicts and an existing
