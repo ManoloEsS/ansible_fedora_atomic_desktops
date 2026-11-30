@@ -39,22 +39,22 @@ fastfetch = "latest"
 
 [tasks.check-pre]
 description = "Preview host repository and package deployment"
-dir = "{{config_root}}"
+dir = "{{cwd}}"
 run = "ansible-playbook --check --diff --ask-become-pass deployments/pre-deployment-playbook.yaml"
 
 [tasks.check-post]
 description = "Preview desktop configuration"
-dir = "{{config_root}}"
+dir = "{{cwd}}"
 run = "ansible-playbook --check --diff --ask-become-pass deployments/post-deployment-playbook.yaml"
 
 [tasks.deploy-pre]
 description = "Configure repositories and stage host packages"
-dir = "{{config_root}}"
+dir = "{{cwd}}"
 run = "ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml"
 
 [tasks.deploy-post]
 description = "Configure the desktop after reboot"
-dir = "{{config_root}}"
+dir = "{{cwd}}"
 run = "ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml"
 
 [bootstrap.repos]

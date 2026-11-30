@@ -91,7 +91,8 @@ From the project directory, the equivalent check-mode shortcuts are
 `mise run check-pre` and `mise run check-post`. All four tasks use the
 Mise-managed Ansible tool and can prompt for the become password. The bootstrap
 links this project's Mise configuration globally, making Ansible available
-outside the checkout too. Run the deployment on the host, not inside Toolbx.
+outside the checkout too. Run the tasks from the project root on the host,
+not inside Toolbx.
 If the shared Mise installation was created with a different system Python
 inside Toolbx, reinstall Ansible on the host with
 `mise install --force ansible@latest`.
