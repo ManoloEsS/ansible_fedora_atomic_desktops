@@ -67,10 +67,21 @@
   register: greeter_existing
   become: true
   when: greeter_profile.stat.exists
+- name: Inspect existing greeter profile settings
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - "import json,tomllib; print(json.dumps(tomllib.load(open('/var/lib/noctalia-greeter/greeter.toml','rb')), sort_keys=True))"
+  register: greeter_settings
+  changed_when: false
+  check_mode: false
+  become: true
+  when: greeter_profile.stat.exists
 - name: Protect customized greeter profile
   ansible.builtin.assert:
     that:
-      - not greeter_profile.stat.exists or (greeter_existing.content | b64decode | trim) in ['', lookup('file', project_root + '/profiles/desktop/noctalia-greeter.toml') | trim]
+      - not greeter_profile.stat.exists or greeter_settings.stdout | trim == '{}' or (greeter_existing.content | b64decode | trim) == (lookup('file', project_root + '/profiles/desktop/noctalia-greeter.toml') | trim)
     fail_msg: Existing greeter profile requires manual review.
 - name: Install greeter profile
   ansible.builtin.copy:
