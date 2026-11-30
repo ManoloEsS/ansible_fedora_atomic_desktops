@@ -54,7 +54,6 @@ files in it.
 
 ```bash
 bash scripts/bootstrap-mise.sh
-mise run setup-ansible
 mise run deploy-pre
 ```
 
@@ -89,10 +88,10 @@ changed. `--check` is a partial preview: operations depending on downloaded
 artifacts, newly staged RPMs or user-session commands may be skipped.
 
 From the project directory, the equivalent check-mode shortcuts are
-`mise run check-pre` and `mise run check-post`. They use Ansible installed
-in this checkout's `.venv` and can prompt for the become password. Run
-`mise run setup-ansible` from the host first; do not create or use this
-environment in Toolbx, which may have a different system Python.
+`mise run check-pre` and `mise run check-post`. All four tasks use `uv` to
+run Ansible in an isolated cached environment, and can prompt for the become
+password. They require network access on the first run to download Ansible.
+Run them on the host, not inside Toolbx.
 
 ## Display manager and recovery
 

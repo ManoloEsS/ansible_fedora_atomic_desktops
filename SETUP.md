@@ -9,10 +9,10 @@ the project directory, not in Toolbx.
 
    ```bash
    bash scripts/bootstrap-mise.sh
-   mise run setup-ansible
    ```
 
-3. Prepare repositories and stage required RPMs:
+3. Prepare repositories and stage required RPMs. The first run uses `uv` to
+   download Ansible into an isolated cache:
 
    ```bash
    mise run deploy-pre
