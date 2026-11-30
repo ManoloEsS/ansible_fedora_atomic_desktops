@@ -97,6 +97,4 @@ fi
 export PATH="$HOME/.local/bin:$PATH"
 
 # Generated for envman. Do not edit.
-if [ -s "$HOME/.config/envman/load.sh" ]; then
-  source "$HOME/.config/envman/load.sh"
-fi
+[ -s "$HOME/.config/envman/load.sh" ] && source "$HOME/.config/envman/load.sh"

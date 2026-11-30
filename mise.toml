@@ -68,6 +68,7 @@ run = "ansible-playbook --ask-become-pass deployments/post-deployment-playbook.y
 "~/.bashrc" = { source = "dotfiles/bash/.bashrc", mode = "symlink" }
 "~/.inputrc" = { source = "dotfiles/bash/.inputrc", mode = "symlink" }
 "~/.config/fedora-desktop" = { source = "dotfiles/bash/.config/fedora-desktop", mode = "symlink-each" }
+"~/.config/envman/load.sh" = { source = "dotfiles/envman/.config/envman/load.sh", mode = "symlink" }
 "~/.config/ghostty" = { source = "dotfiles/ghostty/.config/ghostty", mode = "symlink-each" }
 "~/.config/herdr" = { source = "dotfiles/herdr/.config/herdr", mode = "symlink-each" }
 "~/.config/niri" = { source = "dotfiles/niri/.config/niri", mode = "symlink-each" }

@@ -33,6 +33,10 @@ does not require it; development uses Toolbx.
 RPM and Toolbx requirements, repositories, and the pinned Spotifast bundle
 are declared in `manifests/ansible-desktop.yaml`. Mise tools and dotfile
 mappings are in `mise.toml`.
+The optional Webi envman loader is linked from the repository; its `PATH.env`,
+`ENV.env`, `alias.env` and `function.sh` files stay local and are created empty
+by the loader if missing. An existing conflicting loader must be reviewed
+before applying dotfiles.
 FreeRDP comes from Flathub; Spotifast is a publisher bundle pinned by URL,
 version and SHA-256. Normal Flatpak updates do not update that bundle: review
 the publisher release and update all three manifest fields together.
