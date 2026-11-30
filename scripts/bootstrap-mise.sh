@@ -56,7 +56,10 @@ info "Using Mise $installed_version"
 "$MISE_PATH" trust "$REPO_ROOT/mise.toml"
 (
   cd "$REPO_ROOT"
-  "$MISE_PATH" install
+  # Ansible's Mise backend requires uvx, including on a fresh Silverblue host.
+  # Install uv first and expose it to the subsequent tool installation.
+  "$MISE_PATH" install uv
+  "$MISE_PATH" exec uv -- "$MISE_PATH" install
 )
 
 # Make repo tools resolve in EVERY directory (not just the checkout) by
