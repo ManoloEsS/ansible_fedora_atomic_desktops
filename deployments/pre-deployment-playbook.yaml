@@ -1,0 +1,66 @@
+---
+- name: Prepare the Silverblue 45 deployment
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars_files:
+    - ../manifests/ansible-desktop.yaml
+  pre_tasks:
+    - name: Validate the host
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Fedora'
+          - ansible_facts.distribution_major_version == '45'
+          - ansible_facts.architecture == 'x86_64'
+          - lookup('file', '/etc/os-release') is search('VARIANT_ID=silverblue')
+          - ansible_facts.user_id != 'root'
+        fail_msg: Run as a normal user on Fedora Silverblue 45 x86_64.
+    - name: Check for a pending deployment
+      ansible.builtin.command: rpm-ostree status --pending-exit-77
+      register: pending
+      changed_when: false
+      failed_when: pending.rc not in [0, 77]
+      check_mode: false
+    - name: Require a reboot before proceeding
+      ansible.builtin.assert:
+        that: pending.rc == 0
+        fail_msg: Reboot into the pending deployment before continuing.
+    - name: Check requested host packages
+      ansible.builtin.command:
+        argv: [rpm, -q, --quiet, "{{ item }}"]
+      loop: "{{ host_packages }}"
+      register: package_probes
+      changed_when: false
+      failed_when: package_probes.rc not in [0, 1]
+      check_mode: false
+    - name: Select missing packages
+      ansible.builtin.set_fact:
+        missing_packages: "{{ package_probes.results | selectattr('rc', 'equalto', 1) | map(attribute='item') | list }}"
+  tasks:
+    - name: Verify repository signing keys
+      ansible.builtin.include_tasks: tasks/repository.yaml
+      loop: "{{ desktop_repositories }}"
+      loop_control:
+        loop_var: repository
+        label: "{{ repository.name }}"
+      when: not ansible_check_mode
+    - name: Layer missing host packages
+      community.general.rpm_ostree_pkg:
+        name: "{{ missing_packages }}"
+        state: present
+      become: true
+      when: missing_packages | length > 0 and not ansible_check_mode
+    - name: Check deployment after layering
+      ansible.builtin.command: rpm-ostree status --pending-exit-77
+      register: after_packages
+      changed_when: false
+      failed_when: after_packages.rc not in [0, 77]
+      check_mode: false
+    - name: Stop for the required reboot
+      ansible.builtin.fail:
+        msg: A deployment was staged. Reboot manually, then run the post-deployment playbook.
+      when: after_packages.rc == 77
+    - name: Report check mode limitation
+      ansible.builtin.debug:
+        msg: Repository setup and package layering are skipped in check mode. Missing packages are {{ missing_packages }}.
+      when: ansible_check_mode

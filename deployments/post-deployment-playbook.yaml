@@ -1,0 +1,79 @@
+---
+- name: Configure the Silverblue desktop
+  hosts: localhost
+  connection: local
+  gather_facts: true
+  vars_files:
+    - ../manifests/ansible-desktop.yaml
+  vars:
+    project_root: "{{ playbook_dir | dirname }}"
+    home: "{{ ansible_facts.env.HOME }}"
+    mise: "{{ home }}/.local/bin/mise"
+  pre_tasks:
+    - name: Validate host and account
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Fedora'
+          - ansible_facts.distribution_major_version == '45'
+          - ansible_facts.architecture == 'x86_64'
+          - lookup('file', '/etc/os-release') is search('VARIANT_ID=silverblue')
+          - ansible_facts.user_id != 'root'
+    - name: Check pending deployment
+      ansible.builtin.command: rpm-ostree status --pending-exit-77
+      register: pending
+      changed_when: false
+      failed_when: pending.rc not in [0, 77]
+      check_mode: false
+    - name: Require a rebooted deployment
+      ansible.builtin.assert:
+        that: pending.rc == 0
+        fail_msg: Reboot into the pending deployment before continuing.
+    - name: Check host package prerequisites
+      ansible.builtin.command:
+        argv: [rpm, -q, --quiet, "{{ item }}"]
+      loop: "{{ host_packages }}"
+      changed_when: false
+      check_mode: false
+  tasks:
+    - name: Enable desktop services
+      ansible.builtin.systemd_service:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop: [sshd.service, tailscaled.service]
+      become: true
+      tags: [system]
+    - name: Enable user secret service
+      ansible.builtin.systemd_service:
+        name: oo7-daemon.service
+        scope: user
+        enabled: true
+        state: started
+      tags: [system]
+    - name: Get default firewall zone
+      ansible.builtin.command: firewall-cmd --get-default-zone
+      register: firewall_zone
+      changed_when: false
+      check_mode: false
+      tags: [system]
+    - name: Allow SSH in the default zone
+      ansible.posix.firewalld:
+        zone: "{{ firewall_zone.stdout | trim }}"
+        service: ssh
+        permanent: true
+        immediate: true
+        state: enabled
+      become: true
+      tags: [system]
+    - name: Prepare the Noctalia greeter
+      ansible.builtin.import_tasks: tasks/greeter.yaml
+      tags: [greeter]
+    - name: Install font and dotfiles
+      ansible.builtin.import_tasks: tasks/user.yaml
+      tags: [user]
+    - name: Install system Flatpaks
+      ansible.builtin.import_tasks: tasks/flatpaks.yaml
+      tags: [flatpaks]
+    - name: Configure development Toolbx
+      ansible.builtin.import_tasks: tasks/toolbox.yaml
+      tags: [toolbox]

@@ -1,0 +1,84 @@
+---
+- name: Create temporary signing key file
+  ansible.builtin.tempfile:
+    state: file
+    suffix: .gpg
+  register: repository_key
+- name: Verify and configure {{ repository.name }}
+  block:
+    - name: Download signing key
+      ansible.builtin.get_url:
+        url: "{{ repository.key_url }}"
+        dest: "{{ repository_key.path }}"
+        mode: '0600'
+    - name: Read signing key fingerprint
+      ansible.builtin.command:
+        argv: [gpg, --show-keys, --with-colons, "{{ repository_key.path }}"]
+      register: signing_key
+      changed_when: false
+    - name: Reject unexpected signing key
+      ansible.builtin.assert:
+        that:
+          - (signing_key.stdout_lines | select('match', '^fpr:') | first).split(':')[9] == repository.fingerprint
+        fail_msg: "Signing key fingerprint mismatch for {{ repository.name }}."
+    - name: Download vendor repository definition
+      ansible.builtin.get_url:
+        url: "{{ repository.repo_url }}"
+        dest: "{{ repository_key.path }}.repo"
+        mode: '0600'
+      when: repository.repo_url is defined
+    - name: Read downloaded vendor repository definition
+      ansible.builtin.slurp:
+        src: "{{ repository_key.path }}.repo"
+      register: downloaded_repo
+      when: repository.repo_url is defined
+    - name: Ensure vendor definition uses the verified key
+      ansible.builtin.assert:
+        that: repository.key_url in (downloaded_repo.content | b64decode)
+        fail_msg: Vendor repository does not reference the verified key.
+      when: repository.repo_url is defined
+    - name: Inspect existing vendor repository
+      ansible.builtin.stat:
+        path: "{{ repository.destination }}"
+        checksum_algorithm: sha256
+        follow: false
+      register: existing_repo
+      when: repository.repo_url is defined
+    - name: Check downloaded repository checksum
+      ansible.builtin.stat:
+        path: "{{ repository_key.path }}.repo"
+        checksum_algorithm: sha256
+      register: downloaded_repo_stat
+      when: repository.repo_url is defined
+    - name: Refuse unexpected vendor repository changes
+      ansible.builtin.assert:
+        that:
+          - not existing_repo.stat.exists or (existing_repo.stat.isreg | default(false) and existing_repo.stat.checksum == downloaded_repo_stat.stat.checksum)
+        fail_msg: Existing repository differs from the vendor definition; review it manually.
+      when: repository.repo_url is defined
+    - name: Install vendor repository definition
+      ansible.builtin.copy:
+        src: "{{ repository_key.path }}.repo"
+        dest: "{{ repository.destination }}"
+        mode: '0644'
+        force: false
+      become: true
+      when: repository.repo_url is defined
+    - name: Configure scoped desktop repositories
+      ansible.builtin.yum_repository:
+        name: "{{ repository.name }}"
+        description: "{{ repository.description }}"
+        baseurl: "{{ repository.baseurl }}"
+        gpgkey: "{{ repository.key_url }}"
+        gpgcheck: true
+        enabled: true
+        includepkgs: "{{ repository.packages }}"
+        skip_if_unavailable: false
+      become: true
+      when: repository.repo_url is not defined
+  always:
+    - name: Remove temporary repository files
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: absent
+      loop: ["{{ repository_key.path }}", "{{ repository_key.path }}.repo"]

@@ -1,0 +1,83 @@
+---
+- name: Inspect greetd configuration
+  ansible.builtin.stat:
+    path: /etc/greetd/config.toml
+    follow: false
+  register: greetd_config
+- name: Require an ordinary greetd configuration
+  ansible.builtin.assert:
+    that:
+      - greetd_config.stat.isreg | default(false)
+      - not (greetd_config.stat.islnk | default(false))
+- name: Read current greetd session
+  ansible.builtin.command:
+    argv:
+      - python3
+      - -c
+      - "import json,tomllib; print(json.dumps(tomllib.load(open('/etc/greetd/config.toml','rb'))['default_session']))"
+  register: greetd_session
+  changed_when: false
+  check_mode: false
+- name: Validate greetd session
+  ansible.builtin.assert:
+    that:
+      - (greetd_session.stdout | from_json).user | length > 0
+      - (greetd_session.stdout | from_json).command in ['agreety --cmd /bin/sh', '/usr/bin/noctalia-greeter-session']
+    fail_msg: Greetd has a customized session; review it before continuing.
+- name: Inspect greeter state directory
+  ansible.builtin.stat:
+    path: /var/lib/noctalia-greeter
+  register: greeter_state
+  become: true
+- name: Validate greeter state ownership
+  ansible.builtin.assert:
+    that: not greeter_state.stat.exists or greeter_state.stat.pw_name == (greetd_session.stdout | from_json).user
+    fail_msg: Existing greeter state belongs to a different user.
+- name: Inspect greeter state files
+  ansible.builtin.stat:
+    path: "/var/lib/noctalia-greeter/{{ item }}"
+  loop: [greeter.toml, sync.toml]
+  register: greeter_state_files
+  become: true
+- name: Initialize greeter state
+  ansible.builtin.command:
+    argv: [/usr/bin/noctalia-greeter-apply-appearance, --setup-system]
+  become: true
+  when: not ansible_check_mode and greeter_state_files.results | selectattr('stat.exists') | list | length == 0
+- name: Configure the greeter session command
+  ansible.builtin.replace:
+    path: /etc/greetd/config.toml
+    regexp: '(^\s*command\s*=\s*)"agreety --cmd /bin/sh"(\s*(?:#.*)?)$'
+    replace: '\1"/usr/bin/noctalia-greeter-session"\2'
+    backup: true
+  become: true
+  when: (greetd_session.stdout | from_json).command == 'agreety --cmd /bin/sh'
+- name: Inspect existing greeter profile
+  ansible.builtin.stat:
+    path: /var/lib/noctalia-greeter/greeter.toml
+    follow: false
+  register: greeter_profile
+  become: true
+- name: Reject a symlinked greeter profile
+  ansible.builtin.assert:
+    that: not (greeter_profile.stat.islnk | default(false))
+- name: Read existing greeter profile
+  ansible.builtin.slurp:
+    src: /var/lib/noctalia-greeter/greeter.toml
+  register: greeter_existing
+  become: true
+  when: greeter_profile.stat.exists
+- name: Protect customized greeter profile
+  ansible.builtin.assert:
+    that:
+      - not greeter_profile.stat.exists or (greeter_existing.content | b64decode | trim) in ['', lookup('file', project_root + '/profiles/desktop/noctalia-greeter.toml') | trim]
+    fail_msg: Existing greeter profile requires manual review.
+- name: Install greeter profile
+  ansible.builtin.copy:
+    src: "{{ project_root }}/profiles/desktop/noctalia-greeter.toml"
+    dest: /var/lib/noctalia-greeter/greeter.toml
+    owner: "{{ (greetd_session.stdout | from_json).user }}"
+    mode: '0644'
+    backup: true
+  become: true
+  when: not ansible_check_mode

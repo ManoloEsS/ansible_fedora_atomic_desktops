@@ -1,0 +1,58 @@
+---
+- name: Ensure Flathub is configured
+  community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://flathub.org/repo/flathub.flatpakrepo
+    method: system
+    state: present
+  become: true
+  register: flathub
+- name: Install FreeRDP
+  community.general.flatpak:
+    name: com.freerdp.FreeRDP
+    remote: flathub
+    method: system
+    state: present
+  become: true
+  when: not (ansible_check_mode and flathub.changed)
+- name: Check installed Spotifast version
+  ansible.builtin.command:
+    argv: [flatpak, info, --system, --show-version, "{{ spotifast.id }}"]
+  register: spotifast_installed
+  changed_when: false
+  failed_when: spotifast_installed.rc not in [0, 1]
+  check_mode: false
+- name: Install pinned Spotifast bundle
+  when: spotifast_installed.stdout | trim != spotifast.version and not ansible_check_mode
+  block:
+    - name: Create temporary bundle file
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .flatpak
+      register: bundle
+    - name: Download and install bundle
+      block:
+        - name: Download bundle with checksum verification
+          ansible.builtin.get_url:
+            url: "{{ spotifast.url }}"
+            dest: "{{ bundle.path }}"
+            checksum: "sha256:{{ spotifast.sha256 }}"
+            mode: '0644'
+        - name: Install verified bundle
+          ansible.builtin.command:
+            argv: [flatpak, install, --system, --or-update, -y, "{{ bundle.path }}"]
+          become: true
+      always:
+        - name: Remove temporary bundle
+          ansible.builtin.file:
+            path: "{{ bundle.path }}"
+            state: absent
+- name: Read default browser
+  ansible.builtin.command: xdg-settings get default-web-browser
+  register: browser
+  changed_when: false
+  failed_when: false
+  check_mode: false
+- name: Set Brave as default browser
+  ansible.builtin.command: xdg-settings set default-web-browser brave-origin.desktop
+  when: browser.rc == 0 and browser.stdout | trim != 'brave-origin.desktop' and not ansible_check_mode

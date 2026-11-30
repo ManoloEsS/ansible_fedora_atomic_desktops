@@ -1,38 +1,34 @@
-# Set up the desktop
+# Install the desktop
 
-1. Review the README, manifests, and desktop profile. If you want the optional
-   RDP launcher preconfigured, copy `profiles/desktop/profile.env.example` to
-   `profiles/desktop/profile.env` and set its host and username.
+Start from a fresh Fedora Silverblue 45 x86_64 installation, with a normal
+sudo-enabled account and internet access. Run these commands on the host from
+the project directory, not in Toolbx.
 
-2. From the repository root, preview the setup:
+1. Review `README.md`, the manifests, desktop profile and playbooks.
+2. Bootstrap user-local Ansible:
 
-   ```sh
-   bash install.sh --dry-run --profile desktop --replace-dotfiles
+   ```bash
+   bash scripts/bootstrap-mise.sh
+   mise run setup-ansible
    ```
 
-3. Start the installation:
+3. Prepare repositories and stage required RPMs:
 
-   ```sh
-   bash install.sh --profile desktop --replace-dotfiles
+   ```bash
+   .venv/bin/ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml
    ```
 
-   If package installation stages an rpm-ostree deployment, the installer exits
-   with status `10`. Reboot, then rerun the same command.
+4. If a deployment was staged, reboot manually. A reboot-required result is
+   reported as an Ansible failure so automation cannot proceed accidentally.
+5. Configure the desktop:
 
-4. After setup, authenticate services as needed:
-
-   ```sh
-   sudo tailscale up --ssh
-   gh auth login  # only if you plan to use GitHub CLI
+   ```bash
+   .venv/bin/ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml
    ```
 
-5. Check the monitor layout and installation:
+   Existing shell files are backed up; other dotfile conflicts and an existing
+   Umbriel portal configuration require manual review. `--check` is only a
+   partial preview. Some Mise tasks conservatively report changed on reruns.
 
-   ```sh
-   niri msg outputs
-   rpm-ostree status
-   bash scripts/verify.sh --profile desktop
-   ```
-
-The installer runs verification at the end. See the README for service details,
-updates, and recovery.
+6. Authenticate Tailscale and GitHub if needed, verify the desktop and output
+   layouts, and follow the README's optional manual greetd switch.

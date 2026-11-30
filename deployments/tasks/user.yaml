@@ -1,0 +1,149 @@
+---
+- name: Ensure user font directory exists
+  ansible.builtin.file:
+    path: "{{ home }}/.local/share/fonts/JetBrainsMono Nerd Font"
+    state: directory
+    mode: '0755'
+- name: Check installed font
+  ansible.builtin.command:
+    argv: [fc-match, -f, '%{family}', JetBrainsMono Nerd Font]
+  register: installed_font
+  changed_when: false
+  check_mode: false
+- name: Install verified font archive
+  when: "'JetBrainsMono Nerd Font' not in installed_font.stdout and not ansible_check_mode"
+  block:
+    - name: Create temporary font archive
+      ansible.builtin.tempfile:
+        state: file
+        suffix: .tar.xz
+      register: font_archive
+    - name: Download and extract font
+      block:
+        - name: Download verified JetBrainsMono Nerd Font
+          ansible.builtin.get_url:
+            url: https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz
+            dest: "{{ font_archive.path }}"
+            checksum: sha256:04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf
+            mode: '0600'
+        - name: Extract font
+          ansible.builtin.unarchive:
+            src: "{{ font_archive.path }}"
+            dest: "{{ home }}/.local/share/fonts/JetBrainsMono Nerd Font"
+            remote_src: true
+        - name: Refresh font cache
+          ansible.builtin.command:
+            argv: [fc-cache, -f, "{{ home }}/.local/share/fonts/JetBrainsMono Nerd Font"]
+      always:
+        - name: Remove temporary font archive
+          ansible.builtin.file:
+            path: "{{ font_archive.path }}"
+            state: absent
+- name: Check Mise executable
+  ansible.builtin.stat:
+    path: "{{ mise }}"
+  register: mise_binary
+- name: Require the Mise bootstrap
+  ansible.builtin.assert:
+    that: mise_binary.stat.executable | default(false)
+    fail_msg: Run bash scripts/bootstrap-mise.sh on the host first.
+- name: Check Umbriel portal configuration
+  ansible.builtin.stat:
+    path: "{{ home }}/.config/xdg-desktop-portal/umbriel-portals.conf"
+    follow: false
+  register: portal
+- name: Inspect portal link target
+  ansible.builtin.stat:
+    path: "{{ home }}/.config/xdg-desktop-portal/umbriel-portals.conf"
+    follow: true
+    checksum_algorithm: sha256
+  register: portal_target
+  when: portal.stat.islnk | default(false)
+- name: Inspect managed portal configuration
+  ansible.builtin.stat:
+    path: "{{ project_root }}/dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf"
+    checksum_algorithm: sha256
+  register: portal_source
+- name: Protect existing portal configuration
+  ansible.builtin.assert:
+    that:
+      - not portal.stat.exists or (portal.stat.islnk | default(false) and (portal.stat.lnk_source == project_root + '/dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf' or (portal_target.stat.isreg | default(false) and portal_target.stat.checksum == portal_source.stat.checksum)))
+    fail_msg: Existing Umbriel portal configuration requires manual review.
+- name: Relink identical portal configuration from another checkout
+  ansible.builtin.file:
+    src: "{{ project_root }}/dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf"
+    dest: "{{ home }}/.config/xdg-desktop-portal/umbriel-portals.conf"
+    state: link
+    force: true
+  when:
+    - portal.stat.islnk | default(false)
+    - portal.stat.lnk_source != project_root + '/dotfiles/xdg-desktop-portal/.config/xdg-desktop-portal/umbriel-portals.conf'
+    - portal_target.stat.isreg | default(false)
+    - portal_target.stat.checksum == portal_source.stat.checksum
+- name: Check default shell dotfiles
+  ansible.builtin.stat:
+    path: "{{ home }}/{{ item }}"
+    follow: false
+  loop: [.bashrc, .bash_profile, .bash_aliases, .bash_functions, .inputrc]
+  register: shell_files
+- name: Create backup directory for existing shell files
+  ansible.builtin.file:
+    path: "{{ home }}/.local/state/fedora-desktop/backups/{{ ansible_date_time.iso8601_basic_short }}"
+    state: directory
+    mode: '0700'
+  when: shell_files.results | selectattr('stat.isreg', 'defined') | selectattr('stat.isreg') | list | length > 0
+- name: Back up existing regular shell files
+  ansible.builtin.command:
+    argv:
+      - mv
+      - -n
+      - "{{ item.stat.path }}"
+      - "{{ home }}/.local/state/fedora-desktop/backups/{{ ansible_date_time.iso8601_basic_short }}/{{ item.item }}"
+  loop: "{{ shell_files.results }}"
+  when: item.stat.isreg | default(false) and not ansible_check_mode
+- name: Apply and update clean Mise repositories
+  ansible.builtin.command:
+    argv: ["{{ mise }}", bootstrap, repos, "{{ item }}", --skip-dirty]
+    chdir: "{{ project_root }}"
+  loop: [apply, update]
+  when: not ansible_check_mode
+  changed_when: true
+- name: Apply Mise dotfiles
+  ansible.builtin.command:
+    argv: ["{{ mise }}", bootstrap, dotfiles, apply]
+    chdir: "{{ project_root }}"
+  when: not ansible_check_mode
+  changed_when: true
+- name: Create machine-local configuration directories
+  ansible.builtin.file:
+    path: "{{ home }}/.config/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop: [niri, umbriel]
+- name: Initialize local display profiles without overwriting
+  ansible.builtin.copy:
+    src: "{{ project_root }}/profiles/desktop/{{ item.src }}"
+    dest: "{{ home }}/.config/{{ item.dest }}"
+    force: false
+    mode: '0644'
+  loop:
+    - {src: local.kdl.example, dest: niri/local.kdl}
+    - {src: umbriel-local.toml.example, dest: umbriel/local.toml}
+- name: Install Ghostty terminfo
+  ansible.builtin.command:
+    argv: [tic, -x, "{{ project_root }}/dotfiles/terminfo/xterm-ghostty.ti"]
+    creates: "{{ home }}/.terminfo/x/xterm-ghostty"
+- name: Enable user update-check timer
+  ansible.builtin.systemd_service:
+    name: fedora-update-check.timer
+    scope: user
+    enabled: true
+    state: started
+    daemon_reload: true
+  when: not ansible_check_mode
+- name: Install Yazi packages
+  ansible.builtin.command:
+    argv: ["{{ mise }}", exec, --, ya, pkg, install]
+    chdir: "{{ project_root }}"
+  changed_when: true
+  when: not ansible_check_mode
