@@ -121,6 +121,17 @@ window-rule {
     }
 }
 
+// Emacs transparency done by niri on the GPU: Emacs' own alpha-background is
+// slow on pgtk at 4K. Note this fades text slightly too, unlike alpha-background.
+window-rule {
+    match app-id="^emacs$"
+    opacity 0.98
+
+    background-effect {
+        blur true
+    }
+}
+
 // Common dialogs and picture-in-picture should not consume a full column.
 window-rule {
     match app-id="^(firefox|brave-origin)$" title="^Picture-in-Picture$"

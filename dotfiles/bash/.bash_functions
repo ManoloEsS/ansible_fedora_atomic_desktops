@@ -34,3 +34,15 @@ packettracer() {
     distrobox enter ubuntu -- packettracer "$@"
 }
 
+
+# mise upgrade, then refresh Doom Emacs' env snapshot so Emacs sees new tool
+# paths (e.g. GOROOT after a Go upgrade). The snapshot must come from a host
+# shell, so inside a container only the upgrade runs. Restart Emacs after.
+mise-up() {
+  mise upgrade "$@" || return
+  if [[ -e /run/.containerenv ]]; then
+    printf 'mise-up: in a container; run `doom sync --env` from a host shell\n' >&2
+    return
+  fi
+  "${HOME}/.emacs.d/bin/doom" sync --env
+}

@@ -43,6 +43,7 @@ cargo-binstall = "latest"
 
 [bootstrap.repos]
 "~/.local/share/fedora-desktop/sources/nvim" = { url = "https://github.com/ManoloEsS/kickstart.nvim.git", ref = "master" }
+"~/.local/share/fedora-desktop/sources/doom" = { url = "https://github.com/ManoloEsS/doom_emacs_dotfiles.git", ref = "main" }
 
 [dotfiles]
 "~/.bash_aliases" = { source = "dotfiles/bash/.bash_aliases", mode = "symlink" }
@@ -63,3 +64,4 @@ cargo-binstall = "latest"
 "~/.config/systemd/user" = { source = "dotfiles/systemd/.config/systemd/user", mode = "symlink-each" }
 "~/.config/starship.toml" = { source = "dotfiles/starship/.config/starship.toml", mode = "symlink" }
 "~/.config/nvim" = { source = "~/.local/share/fedora-desktop/sources/nvim", mode = "symlink" }
+"~/.doom.d" = { source = "~/.local/share/fedora-desktop/sources/doom", mode = "symlink" }
