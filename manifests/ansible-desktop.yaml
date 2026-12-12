@@ -1,0 +1,48 @@
+---
+host_packages:
+  - niri
+  - noctalia
+  - greetd
+  - noctalia-greeter
+  - umbriel-nightly
+  - luciole-nightly
+  - xdg-desktop-portal-umbriel-nightly
+  - ghostty
+  - wtype
+  - brave-origin
+  - gcc
+  - make
+  - wl-clipboard
+  - git-core
+  - tailscale
+  - openssh-server
+  - podman-compose
+toolbox_packages: [gcc, make, wl-clipboard, mpg123]
+desktop_repositories:
+  - name: brave
+    key_url: https://brave-browser-rpm-release.s3.brave.com/brave-core.asc
+    fingerprint: DBF1A116C220B8C7164F98230686B78420038257
+    repo_url: https://brave-browser-rpm-release.s3.brave.com/brave-browser.repo
+    destination: /etc/yum.repos.d/brave-browser.repo
+  - name: tailscale
+    key_url: https://pkgs.tailscale.com/stable/fedora/repo.gpg
+    fingerprint: 2596A99EAAB33821893C0A79458CA832957F5868
+    repo_url: https://pkgs.tailscale.com/stable/fedora/tailscale.repo
+    destination: /etc/yum.repos.d/tailscale.repo
+  - name: copr-scottames-ghostty
+    description: COPR scottames/ghostty
+    key_url: https://download.copr.fedorainfracloud.org/results/scottames/ghostty/pubkey.gpg
+    fingerprint: 2DEFB319CCC3F393B6DAEAB297C83CA0FEB5DAFB
+    baseurl: https://download.copr.fedorainfracloud.org/results/scottames/ghostty/fedora-45-x86_64/
+    packages: [ghostty]
+  - name: atomic-desktop-terra
+    description: Terra Fedora 45 desktop packages
+    key_url: https://repos.fyralabs.com/terra45/key.asc
+    fingerprint: C2AC02124AF114F086592E3C8DDE7D14C1C23D8C
+    baseurl: https://repos.fyralabs.com/terra45
+    packages: [umbriel-nightly, luciole-nightly, xdg-desktop-portal-umbriel-nightly, noctalia-greeter]
+spotifast:
+  id: rocks.spotifast.Spotifast
+  version: 0.17.3
+  url: https://github.com/crmne/spotifast/releases/download/v0.17.3/spotifast-v0.17.3-x86_64.flatpak
+  sha256: e86382b3ecae68f0ceeb20de7eeef52a7ee84df4d15f7e7bf66e7fea29948dc3

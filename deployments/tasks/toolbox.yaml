@@ -1,0 +1,20 @@
+---
+- name: List Toolbx containers
+  ansible.builtin.command: toolbox list --containers
+  register: toolboxes
+  changed_when: false
+  check_mode: false
+- name: Create development Toolbx
+  ansible.builtin.command: toolbox create --assumeyes dev
+  when: toolboxes.stdout_lines | select('match', '^\S+\s+dev(?:\s|$)') | list | length == 0 and not ansible_check_mode
+- name: Check Toolbx packages
+  ansible.builtin.command:
+    argv: "{{ ['toolbox', 'run', '--container', 'dev', 'rpm', '-q'] + toolbox_packages }}"
+  register: toolbox_rpms
+  changed_when: false
+  failed_when: false
+  when: not ansible_check_mode
+- name: Install Toolbx packages
+  ansible.builtin.command:
+    argv: "{{ ['toolbox', 'run', '--container', 'dev', 'sudo', 'dnf', 'install', '-y'] + toolbox_packages }}"
+  when: not ansible_check_mode and toolbox_rpms.rc != 0

@@ -3,6 +3,8 @@
 min_version = { hard = "2026.9.4" }
 
 [tools]
+ansible = "latest"
+uv = "latest"
 "aqua:herdrdev/herdr" = "latest"
 yazi = "latest"
 tmux = "latest"
@@ -44,6 +46,26 @@ clang = "latest"
 
 # Language runtimes belong in each project's Mise configuration.
 
+[tasks.check-pre]
+description = "Preview host repository and package deployment"
+dir = "{{cwd}}"
+run = "ansible-playbook --check --diff --ask-become-pass deployments/pre-deployment-playbook.yaml"
+
+[tasks.check-post]
+description = "Preview desktop configuration"
+dir = "{{cwd}}"
+run = "ansible-playbook --check --diff --ask-become-pass deployments/post-deployment-playbook.yaml"
+
+[tasks.deploy-pre]
+description = "Configure repositories and stage host packages"
+dir = "{{cwd}}"
+run = "ansible-playbook --ask-become-pass deployments/pre-deployment-playbook.yaml"
+
+[tasks.deploy-post]
+description = "Configure the desktop after reboot"
+dir = "{{cwd}}"
+run = "ansible-playbook --ask-become-pass deployments/post-deployment-playbook.yaml"
+
 [bootstrap.repos]
 "~/.local/share/fedora-desktop/sources/nvim" = { url = "https://github.com/ManoloEsS/kickstart.nvim.git", ref = "master" }
 "~/.local/share/fedora-desktop/sources/doom" = { url = "https://github.com/ManoloEsS/doom_emacs_dotfiles.git", ref = "main" }
@@ -55,6 +77,7 @@ clang = "latest"
 "~/.bashrc" = { source = "dotfiles/bash/.bashrc", mode = "symlink" }
 "~/.inputrc" = { source = "dotfiles/bash/.inputrc", mode = "symlink" }
 "~/.config/fedora-desktop" = { source = "dotfiles/bash/.config/fedora-desktop", mode = "symlink-each" }
+"~/.config/envman/load.sh" = { source = "dotfiles/envman/.config/envman/load.sh", mode = "symlink" }
 "~/.config/ghostty" = { source = "dotfiles/ghostty/.config/ghostty", mode = "symlink-each" }
 "~/.config/herdr" = { source = "dotfiles/herdr/.config/herdr", mode = "symlink-each" }
 "~/.config/niri" = { source = "dotfiles/niri/.config/niri", mode = "symlink-each" }

@@ -5,6 +5,7 @@
 # Local Mise overrides; global tools intentionally resolve rolling versions.
 mise.local.toml
 mise.*.local.toml
+.venv/
 
 # Editor and OS artifacts.
 *~

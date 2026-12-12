@@ -52,6 +52,17 @@ class ClipboardRoutingTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(self.log.read_text().splitlines(), args)
 
+    def test_alacritty_uses_clipboard_shortcuts(self):
+        for app_id in ("Alacritty", "alacritty", "org.alacritty.Alacritty"):
+            for action, key in (("copy", "c"), ("paste", "v")):
+                with self.subTest(app_id=app_id, action=action):
+                    result = self.run_helper(action, app_id)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(
+                        self.log.read_text().splitlines(),
+                        ["-M", "ctrl", "-M", "shift", "-k", key, "-m", "shift", "-m", "ctrl"],
+                    )
+
     def test_missing_app_id_does_not_inject(self):
         result = self.run_helper("paste", None)
         self.assertNotEqual(result.returncode, 0)
