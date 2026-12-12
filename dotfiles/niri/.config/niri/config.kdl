@@ -140,6 +140,13 @@ window-rule {
     default-window-height { fixed 270; }
 }
 
+// Brave popup windows (sign-in, checkout) float. Brave titles them with the
+// URL, e.g. "site.com/path - Brave Origin", while normal tabs show page titles.
+window-rule {
+    match app-id="^brave-origin$" title=r#"^[a-z0-9-]+(\.[a-z0-9-]+)+/"#
+    open-floating true
+}
+
 window-rule {
     match app-id="dev.noctalia.Noctalia"
     open-floating true
