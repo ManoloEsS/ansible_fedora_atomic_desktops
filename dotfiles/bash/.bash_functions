@@ -44,5 +44,8 @@ mise-up() {
     printf 'mise-up: in a container; run `doom sync --env` from a host shell\n' >&2
     return
   fi
-  "${HOME}/.emacs.d/bin/doom" sync --env
+  local doom="${HOME}/.config/emacs/bin/doom"
+  # Emacs loads ~/.emacs.d first when it exists, so refresh that install.
+  [[ -x "${HOME}/.emacs.d/bin/doom" ]] && doom="${HOME}/.emacs.d/bin/doom"
+  "${doom}" sync --env
 }

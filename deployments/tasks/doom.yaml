@@ -1,0 +1,27 @@
+---
+# Doom Emacs: the framework lives in ~/.config/emacs and the personal config
+# (doom_emacs_dotfiles) is cloned and linked to ~/.doom.d by Mise. The env
+# snapshot is left to a manual `doom sync --env` from a host shell, so it
+# captures the user's shell rather than Ansible's environment.
+- name: Clone Doom Emacs
+  ansible.builtin.git:
+    repo: https://github.com/doomemacs/doomemacs.git
+    dest: "{{ home }}/.config/emacs"
+    version: master
+    depth: 1
+    update: false # Upgrade with `doom upgrade`, which also syncs packages.
+- name: Check for a legacy ~/.emacs.d
+  ansible.builtin.stat:
+    path: "{{ home }}/.emacs.d"
+  register: legacy_emacs_dir
+- name: Warn that ~/.emacs.d takes precedence over ~/.config/emacs
+  ansible.builtin.debug:
+    msg: "~/.emacs.d exists, so Emacs loads it instead of the managed ~/.config/emacs. Move it aside to use this deployment's Doom install."
+  when: legacy_emacs_dir.stat.exists
+- name: Install Doom Emacs packages
+  ansible.builtin.command:
+    argv: ["{{ home }}/.config/emacs/bin/doom", install, --force, --no-config, --no-env]
+    creates: "{{ home }}/.config/emacs/.local/straight/repos"
+  environment:
+    DOOMDIR: "{{ home }}/.doom.d"
+  when: not ansible_check_mode

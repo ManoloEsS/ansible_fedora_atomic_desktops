@@ -8,6 +8,7 @@ host_packages:
   - luciole-nightly
   - xdg-desktop-portal-umbriel-nightly
   - ghostty
+  - emacs
   - wtype
   - brave-origin
   - gcc

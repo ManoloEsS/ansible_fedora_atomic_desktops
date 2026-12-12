@@ -71,6 +71,9 @@
     - name: Install font and dotfiles
       ansible.builtin.import_tasks: tasks/user.yaml
       tags: [user]
+    - name: Install Doom Emacs
+      ansible.builtin.import_tasks: tasks/doom.yaml
+      tags: [doom]
     - name: Install system Flatpaks
       ansible.builtin.import_tasks: tasks/flatpaks.yaml
       tags: [flatpaks]
@@ -82,6 +85,7 @@
         msg:
           - "Authenticate Tailscale if needed: sudo tailscale up --ssh; ensure your tailnet policy permits the desired access."
           - "Optional: authenticate GitHub CLI with gh auth login."
+          - "Doom Emacs: from a host terminal (not Ansible or Toolbx), run ~/.config/emacs/bin/doom sync --env so Emacs sees your shell PATH and Mise tools."
           - "Select Umbriel at login and verify the display layout, desktop controls, clipboard and application logins."
           - "Greetd is prepared but not enabled. The optional switch and GDM recovery instructions are in README.md."
       when: not ansible_check_mode

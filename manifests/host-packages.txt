@@ -8,6 +8,7 @@ umbriel-nightly
 luciole-nightly
 xdg-desktop-portal-umbriel-nightly
 ghostty
+emacs
 wtype
 brave-origin
 # Neovim's native plugin builds and Wayland clipboard integration.

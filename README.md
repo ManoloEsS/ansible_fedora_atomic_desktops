@@ -24,6 +24,9 @@ does not require it; development uses Toolbx.
 - Umbriel, Luciole, Noctalia and the Noctalia Greeter, with Niri also available.
   The greeter is **prepared but not enabled automatically**.
 - Brave Origin as the default browser, Ghostty, FreeRDP and Spotifast.
+- Doom Emacs in `~/.config/emacs` with the personal config from
+  `doom_emacs_dotfiles` linked to `~/.doom.d`; run `doom sync --env` once from
+  a host terminal after deploying.
 - Rootless Podman and `podman-compose`, SSH and Tailscale, and a `dev` Toolbx.
 - User-local rolling Mise tools, Neovim configuration, shell and desktop
   dotfiles, a user update-check timer, and a JetBrainsMono Nerd Font.
