@@ -39,7 +39,6 @@
 "Mod+Q" = { action = "window-close", repeat = false }
 "Mod+Shift+Slash" = { action = "cheatsheet-toggle", repeat = false }
 "Mod+Escape" = { action = "spawn noctalia msg panel-toggle session", repeat = false }
-"Mod+Shift+E" = { action = "session-quit", repeat = false }
 "Mod+Shift+P" = { action = "dpms-off", repeat = false }
 "Mod+Shift+Escape" = { action = "shortcuts-inhibit-toggle", allow_when_inhibited = true, repeat = false }
 
@@ -59,23 +58,25 @@
 "XF86PowerOff" = { action = "spawn noctalia msg panel-toggle session", allow_when_locked = true, repeat = false }
 
 # Focus and movement
-"Mod+Left" = "window-focus-left"
+# Left/right continue onto the neighbouring monitor at the last window, like
+# niri focus-column-or-monitor.
+"Mod+Left" = "window-focus-or-output-left"
 "Mod+Down" = "window-focus-down"
 "Mod+Up" = "window-focus-up"
-"Mod+Right" = "window-focus-right"
-"Mod+H" = "window-focus-left"
+"Mod+Right" = "window-focus-or-output-right"
+"Mod+H" = "window-focus-or-output-left"
 "Mod+J" = "window-focus-down"
 "Mod+K" = "window-focus-up"
-"Mod+L" = "window-focus-right"
+"Mod+L" = "window-focus-or-output-right"
 "Mod+F1" = "window-focus-next"
 "Mod+Ctrl+Left" = "window-move-left"
 "Mod+Ctrl+Down" = "window-move-down"
 "Mod+Ctrl+Up" = "window-move-up"
 "Mod+Ctrl+Right" = "window-move-right"
-"Mod+Ctrl+H" = "window-move-left"
+"Mod+Ctrl+H" = "window-move-or-output-left"
 "Mod+Ctrl+J" = "window-move-down"
 "Mod+Ctrl+K" = "window-move-up"
-"Mod+Ctrl+L" = "window-move-right"
+"Mod+Ctrl+L" = "window-move-or-output-right"
 "Mod+Shift+Left" = "output-focus-left"
 "Mod+Shift+Down" = "output-focus-down"
 "Mod+Shift+Up" = "output-focus-up"

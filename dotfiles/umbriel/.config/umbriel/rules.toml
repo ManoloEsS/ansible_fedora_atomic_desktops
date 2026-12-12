@@ -1,12 +1,6 @@
 # Rules combine in order, with later values overriding earlier ones.
 # https://docs.noctalia.dev/umbriel/window-rules/
 
-# Blur windows over the cached wallpaper blur. Set blur_optimized = false to
-# include overlapping windows behind them, at a GPU cost on every frame that
-# moves anything behind them.
-[[window_rule]]
-blur = true
-
 [[window_rule]]
 match.app_id = "^dev.noctalia.Noctalia$"
 default_floating = true
@@ -21,6 +15,9 @@ default_floating_size_px = { width = 800, height = 600 }
 match.title = "^(Picture-in-Picture|Picture in picture)$"
 default_floating = true
 default_maximize = false
+default_floating_size_px = { width = 480, height = 270 }
+# Pinned windows follow you across workspaces (Mod+P toggles).
+default_pinned = true
 default_position = { x = 20, y = 20, anchor = "bottom_right" }
 
 [[window_rule]]
@@ -29,6 +26,32 @@ default_position = { x = 0, y = 0, anchor = "bottom_right" }
 default_focused = false
 default_pinned = true
 
-# Leave compositor title bars disabled in stacking for now: when switching
-# existing master windows to stacking, title bars can overlap the Noctalia bar
-# despite its reserved space. Revisit after an upstream fix.
+# Compositor title bars stay off, including in stacking: switching an existing
+# workspace to stacking can size windows so their title bars go under the
+# Noctalia bar. Revisit after an upstream fix.
+
+# Emacs translucency from the compositor: Emacs' own alpha-background is slow
+# on pgtk at 4K. Note this fades text slightly too. The only window-level
+# transparency here; Ghostty does its own (background-opacity/-blur).
+[[window_rule]]
+match.app_id = "^emacs$"
+opacity = 0.98
+
+# Brave popup windows (sign-in, checkout) float. Brave titles them with the
+# URL, e.g. "site.com/path - Brave Origin", while normal tabs show page titles.
+[[window_rule]]
+match.app_id = "^brave-origin$"
+match.title = '^[a-z0-9-]+([.][a-z0-9-]+)+/'
+default_floating = true
+
+# Portal file pickers (Open/Save from Flatpaks and browsers) float instead of
+# opening as a tile.
+[[window_rule]]
+match.app_id = "^xdg-desktop-portal-(gtk|gnome)$"
+default_floating = true
+default_floating_size_px = { width = 1100, height = 700 }
+
+# Small utility apps float at their own size.
+[[window_rule]]
+match.app_id = "^org[.]gnome[.](Calculator|Characters|Loupe|NautilusPreviewer)$"
+default_floating = true

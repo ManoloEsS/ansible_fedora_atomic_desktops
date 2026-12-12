@@ -1,6 +1,6 @@
 [layout]
 mode = "scrolling" # "scrolling", "dwindle", "master", or "stacking".
-# gap = 6
+gap = 6 # Same as niri; the default is 8.
 extent_presets = [0.333, 0.49, 0.667, 0.99]
 
 # What a tiled or stacking window's own maximize button does: "column" uses

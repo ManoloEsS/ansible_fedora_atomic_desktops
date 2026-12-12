@@ -81,6 +81,9 @@ autostart = ["noctalia"]
 # Blur uses a smaller radius than the built-in default.
 # https://docs.noctalia.dev/umbriel/appearance/
 #
+[appearance]
+border_width = 3 # Default 2; matches the niri focus ring width.
+
 [appearance.blur]
 radius = 3
 
@@ -338,19 +341,36 @@ enabled = false
 delay_ms = 500
 action = "overview-open"
 
+# Resize and move with niri's default spring (critically damped, stiffness
+# 800) instead of the 250 ms ease-out: most of the motion lands in the first
+# ~100 ms, so it feels responsive without being abrupt.
+[animation.windows_resize]
+curve = "spring:1,800"
+
+[animation.windows_move]
+curve = "spring:1,800"
+
+# Open, close and workspace timing inspired by Omarchy: a subtle pop-in from
+# 87% instead of a zoom from half size, quick 150 ms closes, and workspace
+# slides on the same spring as resizes.
+[animation.windows_in]
+scale = 0.87
+curve = "spring:1,800"
+
+[animation.windows_out]
+scale = 0.87
+curve = "easeout" # The default is a spring, which would ignore duration_ms.
+duration_ms = 150
+
+[animation.workspaces]
+curve = "spring:1,800"
+
 # Window-rule opacity and blur fade on focus changes by default. Disable this
 # independently of border fades, or choose its own duration and curve.
 # [animation.windows_opacity]
 # enabled = true
 # curve = "spring:1,900"
 # duration_ms = 250 # For non-spring curves; a spring sets its own length.
-
-# Without a size animation, a resized window shows its stretched old frame until
-# it redraws. Wait for the redraws instead (at most 150 ms), then switch to the
-# new layout in one frame.
-# [animation.windows_resize]
-# enabled = false
-# wait_for_redraw = true
 
 # Optional live workspace reveal (see docs/user/animation.md).
 # Add the bundled effects/animation/workspace_wipe/effect.toml to your includes.
