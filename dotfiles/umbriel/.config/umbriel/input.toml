@@ -9,7 +9,7 @@ sensitivity = 0.1
 
 [input.cursor]
 hide_when_typing = true
-hide_timeout_ms = 1000
+hide_timeout_ms = 5000 # Idle pointer hides after 5 s; typing hides it at once.
 
 [input.focus]
 follows_mouse = "sloppy"
