@@ -94,6 +94,20 @@ if [[ -d "${HOME}/.opencode/bin" ]]; then
   PATH="${HOME}/.opencode/bin:${PATH}"
   export PATH
 fi
+
+# Doom Emacs CLI (doom sync, upgrade, doctor). Emacs loads ~/.emacs.d before
+# ~/.config/emacs, so put the bin directory of the install Emacs uses on PATH.
+for doom_bin in "${HOME}/.emacs.d/bin" "${HOME}/.config/emacs/bin"; do
+  if [[ -x "${doom_bin}/doom" ]]; then
+    case ":${PATH}:" in
+      *":${doom_bin}:"*) ;;
+      *) PATH="${PATH}:${doom_bin}" ;;
+    esac
+    export PATH
+    break
+  fi
+done
+unset doom_bin
 export PATH="$HOME/.local/bin:$PATH"
 
 # Generated for envman. Do not edit.
