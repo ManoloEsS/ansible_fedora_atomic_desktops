@@ -22,6 +22,18 @@ n() {
   fi
 }
 
+# Open files or folders in the running Emacs window; with no arguments, the
+# current folder. Returns at once, and starts Emacs in the background if it is
+# not running. `e +42 file` opens at line 42. Emacs is on the host only, so in
+# a toolbox (e.g. herdev) the host runs emacsclient, in the same folder.
+e() {
+  local client=(emacsclient)
+  if [[ -e /run/.containerenv ]]; then
+    client=(flatpak-spawn --host --directory="${PWD}" emacsclient)
+  fi
+  "${client[@]}" --no-wait --reuse-frame --alternate-editor='' "${@:-.}"
+}
+
 herdev() {
   toolbox run --container dev herdr
 }
