@@ -43,6 +43,7 @@ cargo-binstall = "latest"
 odin = "latest"
 ols = "latest"
 clang = "latest"
+markdownlint-cli2 = "latest"
 
 # Language runtimes belong in each project's Mise configuration.
 
