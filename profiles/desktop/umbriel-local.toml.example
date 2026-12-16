@@ -6,6 +6,8 @@ mode = "3840x2160@144.001"
 scale = 1.25
 position = [0, 0]
 workspace_axis = "vertical"
+# Fixed, named workspaces homed by monitor identity (see the MSI note below).
+workspaces = ["1", "2", "3", "4", "5", "6"]
 
 # MP273U, portrait: 2160x3840 at 1.5 scale = 1440x2560 logical, left of the
 # MAG and vertically centered on it ((2560 - 1728) / 2 = 416).
@@ -15,3 +17,6 @@ scale = 1.5
 position = [-1440, -416]
 transform = "90"
 workspace_axis = "horizontal"
+# Fixed, named workspaces: umbriel homes them by monitor identity, so they
+# return here after a dock replug even when the DP-* connector name changes.
+workspaces = ["A", "B", "C"]
