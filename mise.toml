@@ -44,6 +44,9 @@ odin = "latest"
 ols = "latest"
 clang = "latest"
 markdownlint-cli2 = "latest"
+# YAML language server for Doom Emacs (:lang yaml +lsp): validation and
+# schema completion in the Ansible playbooks.
+"npm:yaml-language-server" = "latest"
 
 # Language runtimes belong in each project's Mise configuration.
 
