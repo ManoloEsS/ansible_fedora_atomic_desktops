@@ -24,7 +24,11 @@ files = ["~/.config/umbriel/local.toml", "noctalia.toml"]
 # https://docs.noctalia.dev/umbriel/configuration/#general
 #
 [general]
-autostart = ["noctalia"]
+# The busctl entry registers this display with GDM right away, like GNOME Shell
+# does. Without it, GDM's 10 s fallback quits Plymouth without retaining the
+# splash, the console takes tty1, and GDM starts a login screen over an
+# autologin session. Harmless when GDM is not the display manager.
+autostart = ["busctl --system call org.gnome.DisplayManager /org/gnome/DisplayManager/Manager org.gnome.DisplayManager.Manager RegisterDisplay", "noctalia"]
 # autostart = ["noctalia", "kitty"]
 # xwayland = false
 # Sharp X11 apps and games on scaled outputs; they see physical resolutions.
